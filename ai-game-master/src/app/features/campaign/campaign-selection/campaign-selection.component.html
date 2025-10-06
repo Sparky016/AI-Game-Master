@@ -1,0 +1,102 @@
+<div class="campaign-selection">
+  <div class="header">
+    <h1>Select Campaign</h1>
+    <p>Choose your adventure and begin your journey through time-shattered worlds.</p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Loading campaigns...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !isLoading" class="error-container">
+    <div class="error-message">
+      <h3>Error</h3>
+      <p>{{ error }}</p>
+      <button class="retry-button" (click)="retryLoad()">Try Again</button>
+    </div>
+  </div>
+
+  <!-- Campaigns List -->
+  <div *ngIf="!isLoading && !error" class="campaigns-container">
+    <div *ngIf="campaigns.length === 0" class="no-campaigns">
+      <h3>No Campaigns Available</h3>
+      <p>There are currently no campaigns available. Please check back later.</p>
+    </div>
+
+    <div *ngFor="let campaign of campaigns" class="campaign-card">
+      <div class="campaign-header">
+        <h2>{{ campaign.title }}</h2>
+        <div class="campaign-status">
+          <span *ngIf="!isCampaignStarted(campaign.id)" class="status-badge new">New</span>
+          <span *ngIf="isCampaignStarted(campaign.id)" class="status-badge in-progress">
+            {{ getCampaignCompletionPercentage(campaign) }}% Complete
+          </span>
+        </div>
+      </div>
+
+      <div class="campaign-content">
+        <p class="campaign-description">{{ campaign.description }}</p>
+
+        <!-- Campaign Progress (if started) -->
+        <div *ngIf="isCampaignStarted(campaign.id)" class="campaign-progress">
+          <div class="progress-info">
+            <div class="current-location">
+              <strong>Current Location:</strong>
+              <span>{{ getCurrentActTitle(campaign, campaign.id) }} - {{ getCurrentMilestoneTitle(campaign, campaign.id) }}</span>
+            </div>
+            <div class="last-played">
+              <strong>Last Played:</strong>
+              <span>{{ formatLastPlayed(getCampaignProgress(campaign.id)!.lastPlayedAt) }}</span>
+            </div>
+          </div>
+          
+          <div class="progress-bar">
+            <div 
+              class="progress-fill" 
+              [style.width.%]="getCampaignCompletionPercentage(campaign)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Campaign Stats -->
+        <div class="campaign-stats">
+          <div class="stat">
+            <span class="stat-label">Acts:</span>
+            <span class="stat-value">{{ campaign.acts.length }}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Total Milestones:</span>
+            <span class="stat-value">
+              {{ getTotalMilestones(campaign) }}
+            </span>
+          </div>
+          <div *ngIf="isCampaignStarted(campaign.id)" class="stat">
+            <span class="stat-label">Completed:</span>
+            <span class="stat-value">{{ getCampaignProgress(campaign.id)!.completedMilestones.length }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="campaign-actions">
+        <button 
+          *ngIf="!isCampaignStarted(campaign.id)" 
+          class="action-button primary"
+          (click)="startCampaign(campaign)"
+          [disabled]="isLoading">
+          Start Campaign
+        </button>
+        
+        <button 
+          *ngIf="isCampaignStarted(campaign.id)" 
+          class="action-button primary"
+          (click)="continueCampaign(campaign)"
+          [disabled]="isLoading">
+          Continue Campaign
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

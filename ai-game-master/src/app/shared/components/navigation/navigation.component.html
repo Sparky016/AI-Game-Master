@@ -1,0 +1,96 @@
+<nav class="navigation">
+  <div class="nav-container">
+    <!-- Logo/Brand -->
+    <div class="nav-brand">
+      <a routerLink="/" class="brand-link">
+        <span class="brand-icon">🎮</span>
+        <span class="brand-text">AI Game Master</span>
+      </a>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <div class="nav-links desktop-nav" *ngIf="isAuthenticated">
+      <a routerLink="/game" routerLinkActive="active" class="nav-link">
+        <span class="nav-icon">🎲</span>
+        Game
+      </a>
+      <a routerLink="/character" routerLinkActive="active" class="nav-link">
+        <span class="nav-icon">👤</span>
+        Characters
+      </a>
+      <a routerLink="/settings" routerLinkActive="active" class="nav-link">
+        <span class="nav-icon">⚙️</span>
+        Settings
+      </a>
+    </div>
+
+    <!-- User Menu -->
+    <div class="nav-user" *ngIf="isAuthenticated">
+      <div class="user-menu" [class.open]="isMenuOpen">
+        <button class="user-button" (click)="toggleMenu()">
+          <span class="user-avatar">{{ currentUser?.email?.charAt(0)?.toUpperCase() || 'U' }}</span>
+          <span class="user-name">{{ currentUser?.email || 'User' }}</span>
+          <span class="dropdown-arrow" [class.rotated]="isMenuOpen">▼</span>
+        </button>
+
+        <div class="user-dropdown" *ngIf="isMenuOpen">
+          <a routerLink="/profile" class="dropdown-item" (click)="closeMenu()">
+            <span class="dropdown-icon">👤</span>
+            Profile
+          </a>
+          <a routerLink="/settings" class="dropdown-item" (click)="closeMenu()">
+            <span class="dropdown-icon">⚙️</span>
+            Settings
+          </a>
+          <hr class="dropdown-divider">
+          <button class="dropdown-item logout-button" (click)="logout()">
+            <span class="dropdown-icon">🚪</span>
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auth Links (when not authenticated) -->
+    <div class="nav-auth" *ngIf="!isAuthenticated">
+      <a routerLink="/auth/login" routerLinkActive="active" class="nav-link">Login</a>
+      <a routerLink="/auth/register" routerLinkActive="active" class="nav-link btn-primary">Register</a>
+    </div>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" (click)="toggleMenu()" *ngIf="isAuthenticated">
+      <span class="hamburger" [class.open]="isMenuOpen">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    </button>
+  </div>
+
+  <!-- Mobile Navigation -->
+  <div class="mobile-nav" [class.open]="isMenuOpen" *ngIf="isAuthenticated">
+    <a routerLink="/game" routerLinkActive="active" class="mobile-nav-link" (click)="closeMenu()">
+      <span class="nav-icon">🎲</span>
+      Game
+    </a>
+    <a routerLink="/character" routerLinkActive="active" class="mobile-nav-link" (click)="closeMenu()">
+      <span class="nav-icon">👤</span>
+      Characters
+    </a>
+    <a routerLink="/settings" routerLinkActive="active" class="mobile-nav-link" (click)="closeMenu()">
+      <span class="nav-icon">⚙️</span>
+      Settings
+    </a>
+    <a routerLink="/profile" routerLinkActive="active" class="mobile-nav-link" (click)="closeMenu()">
+      <span class="nav-icon">👤</span>
+      Profile
+    </a>
+    <button class="mobile-nav-link logout-button" (click)="logout()">
+      <span class="nav-icon">🚪</span>
+      Logout
+    </button>
+  </div>
+</nav>
+
+<!-- Overlay for mobile menu -->
+<div class="nav-overlay" [class.visible]="isMenuOpen" (click)="closeMenu()"></div>

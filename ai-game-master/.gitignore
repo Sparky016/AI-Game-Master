@@ -1,0 +1,252 @@
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# Compiled output
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Node
+/node_modules
+npm-debug.log
+yarn-error.log
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/*
+
+# Miscellaneous
+/.angular/cache
+.sass-cache/
+/connect.lock
+/coverage
+/libpeerconnection.log
+testem.log
+/typings
+
+# System files
+.DS_Store
+Thumbs.db
+
+# ========================================
+# SECURITY: Environment & API Keys
+# ========================================
+
+# Environment files with sensitive data
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+.env.staging
+.env.*.local
+
+# Production environment files
+src/environments/environment.prod.ts
+src/environments/environment.staging.ts
+src/environments/environment.production.ts
+
+# Backup of original environment files
+src/environments/*.backup
+src/environments/*.bak
+src/environments/*.orig
+
+# API Keys and secrets
+**/api-keys.json
+**/secrets.json
+**/credentials.json
+**/*-key.json
+**/*-keys.json
+**/*-secret.json
+**/*-secrets.json
+
+# Supabase specific
+.supabase/
+supabase/.env
+supabase/.env.local
+supabase/config.local.toml
+
+# AI Service Keys
+**/ollama-config.json
+**/comfyui-config.json
+**/ai-keys.json
+
+# Database dumps and backups
+*.sql.backup
+*.db.backup
+*.dump
+*.sqlite
+*.sqlite3
+
+# ========================================
+# LOGS & DEBUGGING
+# ========================================
+
+# Application logs
+logs/
+*.log
+*.log.*
+log-*.txt
+
+# Debug files
+debug.log
+error.log
+access.log
+
+# ========================================
+# DEPLOYMENT & CI/CD
+# ========================================
+
+# Docker secrets
+docker-compose.override.yml
+docker-compose.prod.yml
+.dockerignore.local
+
+# Kubernetes secrets
+k8s-secrets/
+*.secret.yaml
+*.secret.yml
+
+# Deployment configs with secrets
+deploy/secrets/
+deployment/secrets/
+.deploy/
+
+# CI/CD variables (if stored locally)
+.github/secrets/
+.gitlab-ci-secrets/
+
+# ========================================
+# DEVELOPMENT & TESTING
+# ========================================
+
+# Test coverage
+/coverage
+coverage/
+.nyc_output/
+
+# E2E test artifacts
+/e2e/screenshots/
+/e2e/videos/
+/e2e/downloads/
+
+# Performance test results
+/performance-results/
+benchmark-results/
+
+# ========================================
+# TEMPORARY & CACHE FILES
+# ========================================
+
+# Temporary files
+*.tmp
+*.temp
+.tmp/
+.temp/
+
+# Cache directories
+.cache/
+.parcel-cache/
+.next/
+.nuxt/
+
+# Build artifacts
+build/
+dist-*/
+out/
+
+# ========================================
+# PLATFORM SPECIFIC
+# ========================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.nfs*
+
+# ========================================
+# EDITOR & IDE SPECIFIC
+# ========================================
+
+# JetBrains IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+
+# ========================================
+# PACKAGE MANAGERS
+# ========================================
+
+# npm
+.npm
+.npmrc.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Yarn
+.yarn-integrity
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# pnpm
+.pnpm-debug.log*
+.pnpm-store/
+
+# ========================================
+# SECURITY SCANNING
+# ========================================
+
+# Security scan results
+security-scan-results/
+vulnerability-report/
+.snyk
+
+# SAST/DAST results
+sast-results/
+dast-results/

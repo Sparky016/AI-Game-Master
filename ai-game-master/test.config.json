@@ -1,0 +1,142 @@
+{
+  "environments": {
+    "development": {
+      "baseUrl": "http://localhost:4200",
+      "timeout": 30000,
+      "retries": 1,
+      "parallel": true,
+      "coverage": true,
+      "mockAI": true,
+      "slowMo": 0
+    },
+    "ci": {
+      "baseUrl": "http://localhost:4200",
+      "timeout": 60000,
+      "retries": 3,
+      "parallel": false,
+      "coverage": true,
+      "mockAI": true,
+      "slowMo": 100,
+      "headless": true
+    },
+    "production": {
+      "baseUrl": "https://ai-game-master.app",
+      "timeout": 45000,
+      "retries": 2,
+      "parallel": true,
+      "coverage": false,
+      "mockAI": false,
+      "slowMo": 0
+    }
+  },
+  "testSuites": {
+    "unit": {
+      "pattern": "**/*.spec.ts",
+      "exclude": ["**/*.integration.spec.ts", "**/*.e2e.spec.ts"],
+      "coverage": {
+        "statements": 80,
+        "branches": 75,
+        "functions": 80,
+        "lines": 80
+      }
+    },
+    "integration": {
+      "pattern": "**/*.integration.spec.ts",
+      "timeout": 10000,
+      "setupFiles": ["src/test-setup.ts"]
+    },
+    "e2e": {
+      "pattern": "e2e/tests/**/*.spec.ts",
+      "timeout": 30000,
+      "browsers": ["chromium", "firefox", "webkit"],
+      "devices": ["Desktop Chrome", "iPhone 12", "Pixel 5"]
+    },
+    "performance": {
+      "pattern": "e2e/tests/performance.spec.ts",
+      "timeout": 60000,
+      "thresholds": {
+        "pageLoad": 5000,
+        "gmResponse": 10000,
+        "imageGeneration": 30000,
+        "memoryIncrease": 52428800
+      }
+    },
+    "crossBrowser": {
+      "pattern": "e2e/tests/cross-browser.spec.ts",
+      "browsers": ["chromium", "firefox", "webkit", "msedge"],
+      "devices": ["Desktop Chrome", "Desktop Firefox", "Desktop Safari", "iPhone 12", "Pixel 5", "iPad Pro"]
+    }
+  },
+  "mockData": {
+    "users": {
+      "testUser": {
+        "id": "550e8400-e29b-41d4-a716-446655440001",
+        "email": "test@example.com",
+        "password": "TestPassword123!"
+      },
+      "adminUser": {
+        "id": "550e8400-e29b-41d4-a716-446655440002",
+        "email": "admin@example.com",
+        "password": "AdminPassword123!"
+      }
+    },
+    "characters": {
+      "warrior": {
+        "id": "char-warrior-001",
+        "name": "Test Warrior",
+        "class": "warrior",
+        "triggerToken": "testwarrior",
+        "loraModelPath": "/models/warrior.safetensors"
+      },
+      "mage": {
+        "id": "char-mage-001",
+        "name": "Test Mage",
+        "class": "mage",
+        "triggerToken": "testmage",
+        "loraModelPath": "/models/mage.safetensors"
+      }
+    },
+    "campaigns": {
+      "chronoWaste": {
+        "id": "campaign-chrono-waste",
+        "title": "The Chrono-Waste",
+        "description": "A survival and discovery story set in a time-shattered world"
+      }
+    }
+  },
+  "aiMocks": {
+    "responseDelay": {
+      "gm": 2000,
+      "image": 5000
+    },
+    "errorRate": 0.05,
+    "timeoutRate": 0.02,
+    "responses": {
+      "default": {
+        "narrative": "You find yourself in an unfamiliar place, trying to make sense of your surroundings.",
+        "imagePrompt": "character in unknown environment, looking around cautiously"
+      },
+      "error": {
+        "narrative": "Something went wrong with the AI response.",
+        "imagePrompt": "error scene"
+      }
+    }
+  },
+  "reporting": {
+    "formats": ["html", "json", "junit"],
+    "outputDir": "test-results",
+    "screenshots": "only-on-failure",
+    "videos": "retain-on-failure",
+    "traces": "on-first-retry"
+  },
+  "accessibility": {
+    "enabled": true,
+    "standards": ["wcag2a", "wcag2aa"],
+    "tags": ["best-practice"]
+  },
+  "security": {
+    "enabled": true,
+    "checks": ["xss", "csrf", "injection"],
+    "skipPatterns": ["test-*", "mock-*"]
+  }
+}

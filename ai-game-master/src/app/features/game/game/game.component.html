@@ -1,0 +1,165 @@
+<div class="game-container" *ngIf="isComponentReady(); else loadingTemplate">
+  <!-- Game Header -->
+  <header class="game-header">
+    <div class="game-info">
+      <h1 class="campaign-title">{{ getCampaignName() }}</h1>
+      <div class="character-info">
+        <span class="character-name">{{ getCharacterName() }}</span>
+        <span class="milestone-text" *ngIf="getCurrentMilestoneText()">
+          {{ getCurrentMilestoneText() }}
+        </span>
+      </div>
+    </div>
+    <button 
+      class="back-button" 
+      (click)="goBack()" 
+      [disabled]="isProcessing"
+      aria-label="Go back to campaign selection">
+      ← Back
+    </button>
+  </header>
+
+  <!-- Error Display -->
+  <div class="error-banner" *ngIf="error" role="alert">
+    <div class="error-content">
+      <span class="error-icon">⚠️</span>
+      <span class="error-message">{{ error }}</span>
+      <button class="retry-button" (click)="retryAction()">Retry</button>
+      <button class="dismiss-button" (click)="clearError()">×</button>
+    </div>
+  </div>
+
+  <!-- Main Game Content -->
+  <main class="game-main">
+    <!-- Narrative and Image Section -->
+    <section class="content-section">
+      <!-- Scene Image -->
+      <div class="image-container">
+        <div class="image-wrapper" [class.loading]="isImageLoading()">
+          <img 
+            *ngIf="hasImage()" 
+            [src]="currentImage" 
+            [alt]="getImageAltText()"
+            class="scene-image"
+            [class.fallback-image]="isFallbackImage()"
+            (error)="onImageError()"
+            loading="lazy">
+          
+          <div *ngIf="isImageLoading()" class="image-loading">
+            <div class="loading-spinner"></div>
+            <p>Generating scene image...</p>
+          </div>
+          
+          <div *ngIf="!hasImage() && !isImageLoading()" class="image-placeholder">
+            <div class="placeholder-icon">🎭</div>
+            <p>Scene image will appear here</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Narrative Display -->
+      <div class="narrative-section">
+        <div class="narrative-container" #narrativeContainer>
+          <!-- Conversation History -->
+          <div *ngIf="hasConversationHistory()" class="conversation-history">
+            <div 
+              *ngFor="let message of conversationHistory; trackBy: trackMessage" 
+              class="message"
+              [class.user-message]="message.role === 'user'"
+              [class.assistant-message]="message.role === 'assistant'">
+              
+              <div class="message-header">
+                <span class="message-role">
+                  {{ message.role === 'user' ? 'You' : 'Game Master' }}
+                </span>
+                <span class="message-time">{{ formatMessageTime(message.timestamp) }}</span>
+              </div>
+              
+              <div class="message-content">{{ message.content }}</div>
+            </div>
+          </div>
+
+          <!-- Current Narrative -->
+          <div *ngIf="currentNarrative" class="current-narrative">
+            <div class="narrative-content">{{ currentNarrative }}</div>
+          </div>
+
+          <!-- Welcome Message for New Games -->
+          <div *ngIf="!hasConversationHistory() && !currentNarrative" class="welcome-message">
+            <h2>Welcome to {{ getCampaignName() }}</h2>
+            <p>Your adventure as {{ getCharacterName() }} is about to begin!</p>
+            <p class="objective">Current Objective: {{ getCurrentMilestoneText() }}</p>
+            <p class="instruction">Enter your first action below to start your journey.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Action Input Section -->
+    <section class="action-section">
+      <div class="action-container">
+        <div class="action-input-wrapper">
+          <label for="actionInput" class="sr-only">Enter your action</label>
+          <textarea
+            #actionInput
+            id="actionInput"
+            class="action-input"
+            [(ngModel)]="currentAction"
+            (input)="onActionChange()"
+            (keydown)="onActionKeyPress($event)"
+            [placeholder]="getActionPlaceholder()"
+            [disabled]="isProcessing"
+            [class.invalid]="currentAction && !isActionValid"
+            rows="3"
+            maxlength="500"
+            aria-describedby="actionHelp actionCounter"></textarea>
+          
+          <div class="input-footer">
+            <div class="input-help">
+              <span id="actionHelp" class="help-text">
+                Press Enter to submit, Shift+Enter for new line
+              </span>
+              <span 
+                id="actionCounter" 
+                class="character-counter"
+                [class.warning]="currentAction.length > 450">
+                {{ currentAction.length }}/500
+              </span>
+            </div>
+            
+            <button 
+              class="submit-button"
+              (click)="submitAction()"
+              [disabled]="!isActionValid || isProcessing"
+              [class.processing]="isProcessing">
+              
+              <span *ngIf="!isProcessing">Submit Action</span>
+              <span *ngIf="isProcessing" class="processing-text">
+                <span class="processing-spinner"></span>
+                Processing...
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Loading Template -->
+<ng-template #loadingTemplate>
+  <div class="loading-container">
+    <div class="loading-content">
+      <div class="loading-spinner large"></div>
+      <h2>Loading Game...</h2>
+      <p>Preparing your adventure...</p>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Screen Reader Only Content -->
+<div class="sr-only" aria-live="polite" aria-atomic="true">
+  <span *ngIf="isProcessing">Processing your action, please wait...</span>
+  <span *ngIf="isImageGenerating">Generating scene image...</span>
+  <span *ngIf="error">Error: {{ error }}</span>
+</div>

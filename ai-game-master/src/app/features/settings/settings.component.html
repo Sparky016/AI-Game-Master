@@ -1,0 +1,571 @@
+<div class="settings-container">
+  <div class="settings-header">
+    <h1>Settings</h1>
+    <p>Configure your AI Game Master experience</p>
+  </div>
+
+  <div class="settings-content">
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+      <button 
+        class="tab-button" 
+        [class.active]="activeTab === 'comfyui'"
+        (click)="setActiveTab('comfyui')">
+        <i class="icon-image"></i>
+        ComfyUI (Image Generation)
+      </button>
+      <button 
+        class="tab-button" 
+        [class.active]="activeTab === 'ollama'"
+        (click)="setActiveTab('ollama')">
+        <i class="icon-chat"></i>
+        Ollama (Text Generation)
+      </button>
+      <button 
+        class="tab-button" 
+        [class.active]="activeTab === 'general'"
+        (click)="setActiveTab('general')">
+        <i class="icon-settings"></i>
+        General AI Settings
+      </button>
+      <button 
+        class="tab-button" 
+        [class.active]="activeTab === 'import-export'"
+        (click)="setActiveTab('import-export')">
+        <i class="icon-download"></i>
+        Import/Export
+      </button>
+    </div>
+
+    <!-- ComfyUI Settings Tab -->
+    <div class="tab-content" *ngIf="activeTab === 'comfyui'">
+      <div class="settings-section">
+        <h2>ComfyUI Configuration</h2>
+        <p>Configure your ComfyUI server for AI image generation</p>
+
+        <form [formGroup]="comfyUIForm" class="settings-form">
+          <!-- Connection Settings -->
+          <div class="form-group">
+            <label for="comfyui-server-url">Server URL *</label>
+            <input 
+              id="comfyui-server-url"
+              type="url" 
+              formControlName="serverUrl" 
+              placeholder="http://localhost:8188"
+              [class.error]="isFieldInvalid(comfyUIForm, 'serverUrl')">
+            <div class="field-error" *ngIf="getFieldError(comfyUIForm, 'serverUrl')">
+              {{ getFieldError(comfyUIForm, 'serverUrl') }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="comfyui-api-key">API Key (Optional)</label>
+            <input 
+              id="comfyui-api-key"
+              type="password" 
+              formControlName="apiKey" 
+              placeholder="Enter API key if required">
+          </div>
+
+          <!-- Connection Test -->
+          <div class="connection-test">
+            <button 
+              type="button" 
+              class="btn btn-secondary"
+              (click)="testComfyUIConnection()"
+              [disabled]="testingComfyUI">
+              <span *ngIf="testingComfyUI">Testing...</span>
+              <span *ngIf="!testingComfyUI">Test Connection</span>
+            </button>
+            
+            <div class="test-result" *ngIf="comfyUITestResult">
+              <div class="result-success" *ngIf="comfyUITestResult.success">
+                ✅ {{ comfyUITestResult.message }}
+              </div>
+              <div class="result-error" *ngIf="!comfyUITestResult.success">
+                ❌ {{ comfyUITestResult.message }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Model Settings -->
+          <div class="form-group">
+            <label for="comfyui-default-model">Default Model *</label>
+            <select 
+              id="comfyui-default-model"
+              formControlName="defaultModel"
+              [class.error]="isFieldInvalid(comfyUIForm, 'defaultModel')">
+              <option value="">Select a model</option>
+              <option *ngFor="let model of availableComfyUIModels" [value]="model">
+                {{ model }}
+              </option>
+            </select>
+            <button 
+              type="button" 
+              class="btn btn-small"
+              (click)="loadComfyUIModels()"
+              [disabled]="loadingModels">
+              <span *ngIf="loadingModels">Loading...</span>
+              <span *ngIf="!loadingModels">Refresh Models</span>
+            </button>
+            <div class="field-error" *ngIf="getFieldError(comfyUIForm, 'defaultModel')">
+              {{ getFieldError(comfyUIForm, 'defaultModel') }}
+            </div>
+          </div>
+
+          <!-- Image Generation Settings -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="comfyui-width">Image Width *</label>
+              <input 
+                id="comfyui-width"
+                type="number" 
+                formControlName="imageWidth" 
+                min="64" 
+                max="4096"
+                [class.error]="isFieldInvalid(comfyUIForm, 'imageWidth')">
+              <div class="field-error" *ngIf="getFieldError(comfyUIForm, 'imageWidth')">
+                {{ getFieldError(comfyUIForm, 'imageWidth') }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="comfyui-height">Image Height *</label>
+              <input 
+                id="comfyui-height"
+                type="number" 
+                formControlName="imageHeight" 
+                min="64" 
+                max="4096"
+                [class.error]="isFieldInvalid(comfyUIForm, 'imageHeight')">
+              <div class="field-error" *ngIf="getFieldError(comfyUIForm, 'imageHeight')">
+                {{ getFieldError(comfyUIForm, 'imageHeight') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="comfyui-steps">Steps *</label>
+              <input 
+                id="comfyui-steps"
+                type="number" 
+                formControlName="steps" 
+                min="1" 
+                max="150"
+                [class.error]="isFieldInvalid(comfyUIForm, 'steps')">
+              <div class="field-error" *ngIf="getFieldError(comfyUIForm, 'steps')">
+                {{ getFieldError(comfyUIForm, 'steps') }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="comfyui-cfg-scale">CFG Scale *</label>
+              <input 
+                id="comfyui-cfg-scale"
+                type="number" 
+                formControlName="cfgScale" 
+                min="1" 
+                max="30" 
+                step="0.1"
+                [class.error]="isFieldInvalid(comfyUIForm, 'cfgScale')">
+              <div class="field-error" *ngIf="getFieldError(comfyUIForm, 'cfgScale')">
+                {{ getFieldError(comfyUIForm, 'cfgScale') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="comfyui-sampler">Sampler *</label>
+              <select 
+                id="comfyui-sampler"
+                formControlName="sampler"
+                [class.error]="isFieldInvalid(comfyUIForm, 'sampler')">
+                <option value="euler">Euler</option>
+                <option value="euler_ancestral">Euler Ancestral</option>
+                <option value="heun">Heun</option>
+                <option value="dpm_2">DPM 2</option>
+                <option value="dpm_2_ancestral">DPM 2 Ancestral</option>
+                <option value="lms">LMS</option>
+                <option value="dpm_fast">DPM Fast</option>
+                <option value="dpm_adaptive">DPM Adaptive</option>
+                <option value="dpmpp_2s_ancestral">DPM++ 2S Ancestral</option>
+                <option value="dpmpp_sde">DPM++ SDE</option>
+                <option value="dpmpp_2m">DPM++ 2M</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="comfyui-scheduler">Scheduler *</label>
+              <select 
+                id="comfyui-scheduler"
+                formControlName="scheduler"
+                [class.error]="isFieldInvalid(comfyUIForm, 'scheduler')">
+                <option value="normal">Normal</option>
+                <option value="karras">Karras</option>
+                <option value="exponential">Exponential</option>
+                <option value="sgm_uniform">SGM Uniform</option>
+                <option value="simple">Simple</option>
+                <option value="ddim_uniform">DDIM Uniform</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Advanced Settings -->
+          <div class="form-group">
+            <label for="comfyui-seed">Seed (Optional)</label>
+            <input 
+              id="comfyui-seed"
+              type="number" 
+              formControlName="seed" 
+              placeholder="Leave empty for random">
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label>
+              <input type="checkbox" formControlName="enableUpscaling">
+              Enable Upscaling
+            </label>
+          </div>
+
+          <div class="form-group" *ngIf="comfyUIForm.get('enableUpscaling')?.value">
+            <label for="comfyui-upscale-model">Upscale Model</label>
+            <input 
+              id="comfyui-upscale-model"
+              type="text" 
+              formControlName="upscaleModel" 
+              placeholder="Enter upscale model name">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="comfyui-batch-size">Batch Size *</label>
+              <input 
+                id="comfyui-batch-size"
+                type="number" 
+                formControlName="batchSize" 
+                min="1" 
+                max="10"
+                [class.error]="isFieldInvalid(comfyUIForm, 'batchSize')">
+            </div>
+
+            <div class="form-group">
+              <label for="comfyui-timeout">Timeout (ms) *</label>
+              <input 
+                id="comfyui-timeout"
+                type="number" 
+                formControlName="timeout" 
+                min="5000"
+                [class.error]="isFieldInvalid(comfyUIForm, 'timeout')">
+            </div>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label>
+              <input type="checkbox" formControlName="enableNSFWFilter">
+              Enable NSFW Filter
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="comfyui-custom-workflow">Custom Workflow (JSON)</label>
+            <textarea 
+              id="comfyui-custom-workflow"
+              formControlName="customWorkflow" 
+              rows="4"
+              placeholder="Enter custom ComfyUI workflow JSON (optional)"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button 
+              type="button" 
+              class="btn btn-primary"
+              (click)="saveComfyUISettings()"
+              [disabled]="comfyUIForm.invalid || (loading$ | async)">
+              Save ComfyUI Settings
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Ollama Settings Tab -->
+    <div class="tab-content" *ngIf="activeTab === 'ollama'">
+      <div class="settings-section">
+        <h2>Ollama Configuration</h2>
+        <p>Configure your Ollama server for AI text generation</p>
+
+        <form [formGroup]="ollamaForm" class="settings-form">
+          <!-- Connection Settings -->
+          <div class="form-group">
+            <label for="ollama-server-url">Server URL *</label>
+            <input 
+              id="ollama-server-url"
+              type="url" 
+              formControlName="serverUrl" 
+              placeholder="http://localhost:11434"
+              [class.error]="isFieldInvalid(ollamaForm, 'serverUrl')">
+            <div class="field-error" *ngIf="getFieldError(ollamaForm, 'serverUrl')">
+              {{ getFieldError(ollamaForm, 'serverUrl') }}
+            </div>
+          </div>
+
+          <!-- Connection Test -->
+          <div class="connection-test">
+            <button 
+              type="button" 
+              class="btn btn-secondary"
+              (click)="testOllamaConnection()"
+              [disabled]="testingOllama">
+              <span *ngIf="testingOllama">Testing...</span>
+              <span *ngIf="!testingOllama">Test Connection</span>
+            </button>
+            
+            <div class="test-result" *ngIf="ollamaTestResult">
+              <div class="result-success" *ngIf="ollamaTestResult.success">
+                ✅ {{ ollamaTestResult.message }}
+              </div>
+              <div class="result-error" *ngIf="!ollamaTestResult.success">
+                ❌ {{ ollamaTestResult.message }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Model Settings -->
+          <div class="form-group">
+            <label for="ollama-default-model">Default Model *</label>
+            <select 
+              id="ollama-default-model"
+              formControlName="defaultModel"
+              [class.error]="isFieldInvalid(ollamaForm, 'defaultModel')">
+              <option value="">Select a model</option>
+              <option *ngFor="let model of availableOllamaModels" [value]="model">
+                {{ model }}
+              </option>
+            </select>
+            <button 
+              type="button" 
+              class="btn btn-small"
+              (click)="loadOllamaModels()"
+              [disabled]="loadingModels">
+              <span *ngIf="loadingModels">Loading...</span>
+              <span *ngIf="!loadingModels">Refresh Models</span>
+            </button>
+            <div class="field-error" *ngIf="getFieldError(ollamaForm, 'defaultModel')">
+              {{ getFieldError(ollamaForm, 'defaultModel') }}
+            </div>
+          </div>
+
+          <!-- Generation Parameters -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ollama-temperature">Temperature *</label>
+              <input 
+                id="ollama-temperature"
+                type="number" 
+                formControlName="temperature" 
+                min="0" 
+                max="2" 
+                step="0.1"
+                [class.error]="isFieldInvalid(ollamaForm, 'temperature')">
+              <small>Controls randomness (0 = deterministic, 2 = very random)</small>
+            </div>
+
+            <div class="form-group">
+              <label for="ollama-max-tokens">Max Tokens *</label>
+              <input 
+                id="ollama-max-tokens"
+                type="number" 
+                formControlName="maxTokens" 
+                min="1" 
+                max="8192"
+                [class.error]="isFieldInvalid(ollamaForm, 'maxTokens')">
+              <small>Maximum response length</small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ollama-top-p">Top P *</label>
+              <input 
+                id="ollama-top-p"
+                type="number" 
+                formControlName="topP" 
+                min="0" 
+                max="1" 
+                step="0.1"
+                [class.error]="isFieldInvalid(ollamaForm, 'topP')">
+              <small>Nucleus sampling threshold</small>
+            </div>
+
+            <div class="form-group">
+              <label for="ollama-top-k">Top K *</label>
+              <input 
+                id="ollama-top-k"
+                type="number" 
+                formControlName="topK" 
+                min="1" 
+                max="100"
+                [class.error]="isFieldInvalid(ollamaForm, 'topK')">
+              <small>Top-k sampling limit</small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ollama-repeat-penalty">Repeat Penalty *</label>
+              <input 
+                id="ollama-repeat-penalty"
+                type="number" 
+                formControlName="repeatPenalty" 
+                min="0.1" 
+                max="2" 
+                step="0.1"
+                [class.error]="isFieldInvalid(ollamaForm, 'repeatPenalty')">
+              <small>Penalty for repeating tokens</small>
+            </div>
+
+            <div class="form-group">
+              <label for="ollama-timeout">Timeout (ms) *</label>
+              <input 
+                id="ollama-timeout"
+                type="number" 
+                formControlName="timeout" 
+                min="5000"
+                [class.error]="isFieldInvalid(ollamaForm, 'timeout')">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ollama-system-prompt">System Prompt (Optional)</label>
+            <textarea 
+              id="ollama-system-prompt"
+              formControlName="systemPrompt" 
+              rows="3"
+              placeholder="Enter system prompt to customize AI behavior"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button 
+              type="button" 
+              class="btn btn-primary"
+              (click)="saveOllamaSettings()"
+              [disabled]="ollamaForm.invalid || (loading$ | async)">
+              Save Ollama Settings
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- General AI Settings Tab -->
+    <div class="tab-content" *ngIf="activeTab === 'general'">
+      <div class="settings-section">
+        <h2>General AI Settings</h2>
+        <p>Configure general AI behavior and features</p>
+
+        <form [formGroup]="generalForm" class="settings-form">
+          <div class="form-group checkbox-group">
+            <label>
+              <input type="checkbox" formControlName="enableImageGeneration">
+              Enable Image Generation
+            </label>
+            <small>Allow AI to generate images for characters and scenes</small>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label>
+              <input type="checkbox" formControlName="enableTextGeneration">
+              Enable Text Generation
+            </label>
+            <small>Allow AI to generate story text and dialogue</small>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label>
+              <input type="checkbox" formControlName="autoGenerateImages">
+              Auto-Generate Images
+            </label>
+            <small>Automatically generate images during gameplay</small>
+          </div>
+
+          <div class="form-group">
+            <label>Image Generation Triggers</label>
+            <div class="checkbox-list">
+              <label><input type="checkbox" value="character creation"> Character Creation</label>
+              <label><input type="checkbox" value="scene description"> Scene Description</label>
+              <label><input type="checkbox" value="combat"> Combat Encounters</label>
+              <label><input type="checkbox" value="npc introduction"> NPC Introduction</label>
+              <label><input type="checkbox" value="location change"> Location Changes</label>
+              <label><input type="checkbox" value="item discovery"> Item Discovery</label>
+            </div>
+            <small>Select when to automatically generate images</small>
+          </div>
+
+          <div class="form-actions">
+            <button 
+              type="button" 
+              class="btn btn-primary"
+              (click)="saveGeneralSettings()"
+              [disabled]="generalForm.invalid || (loading$ | async)">
+              Save General Settings
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Import/Export Tab -->
+    <div class="tab-content" *ngIf="activeTab === 'import-export'">
+      <div class="settings-section">
+        <h2>Import/Export Settings</h2>
+        <p>Backup and restore your settings</p>
+
+        <div class="import-export-actions">
+          <div class="action-group">
+            <h3>Export Settings</h3>
+            <p>Download your current settings as a JSON file</p>
+            <button 
+              type="button" 
+              class="btn btn-secondary"
+              (click)="exportSettings()">
+              <i class="icon-download"></i>
+              Export Settings
+            </button>
+          </div>
+
+          <div class="action-group">
+            <h3>Import Settings</h3>
+            <p>Upload a settings file to restore your configuration</p>
+            <input 
+              type="file" 
+              accept=".json"
+              (change)="onImportSettings($event)"
+              #fileInput
+              style="display: none;">
+            <button 
+              type="button" 
+              class="btn btn-secondary"
+              (click)="fileInput.click()">
+              <i class="icon-upload"></i>
+              Import Settings
+            </button>
+          </div>
+
+          <div class="action-group danger">
+            <h3>Reset to Defaults</h3>
+            <p>Reset all settings to their default values</p>
+            <button 
+              type="button" 
+              class="btn btn-danger"
+              (click)="resetToDefaults()">
+              <i class="icon-refresh"></i>
+              Reset to Defaults
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

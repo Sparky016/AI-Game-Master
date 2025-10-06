@@ -1,0 +1,33 @@
+<div class="home-container">
+  <div class="hero-section">
+    <h1>AI Game Master</h1>
+    <p class="hero-subtitle">Embark on AI-powered adventures where every choice shapes your destiny</p>
+    
+    <div class="auth-actions" *ngIf="!(isAuthenticated$ | async)">
+      <a routerLink="/auth/login" class="btn btn-primary">Sign In</a>
+      <a routerLink="/auth/register" class="btn btn-secondary">Create Account</a>
+    </div>
+  </div>
+  
+  <div class="features-section">
+    <h2>Experience the Future of RPG Gaming</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <h3>🎭 AI Game Master</h3>
+        <p>Dynamic storytelling powered by advanced AI that adapts to your choices</p>
+      </div>
+      <div class="feature-card">
+        <h3>🎨 Visual Storytelling</h3>
+        <p>AI-generated scenes bring your adventure to life with unique imagery</p>
+      </div>
+      <div class="feature-card">
+        <h3>⚔️ Character Classes</h3>
+        <p>Choose from diverse character classes, each with unique abilities and stories</p>
+      </div>
+      <div class="feature-card">
+        <h3>🗺️ Epic Campaigns</h3>
+        <p>Explore rich campaign worlds with branching narratives and meaningful choices</p>
+      </div>
+    </div>
+  </div>
+</div>

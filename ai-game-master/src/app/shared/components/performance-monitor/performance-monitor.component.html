@@ -1,0 +1,259 @@
+<div class="performance-monitor" [class.expanded]="isExpanded">
+  <!-- Compact View -->
+  <div class="monitor-header" (click)="toggleExpanded()">
+    <div class="performance-indicator" *ngIf="performanceOverview$ | async as overview">
+      <div class="indicator-circle" [class]="getOverviewStatusClass(overview.status)">
+        {{ overview.overallScore }}
+      </div>
+      <span class="indicator-label">Performance</span>
+    </div>
+    
+    <div class="quick-stats" *ngIf="!isExpanded">
+      <div class="stat" *ngIf="cacheStats$ | async as cache">
+        <span class="stat-value">{{ formatPercentage(cache.hitRate) }}</span>
+        <span class="stat-label">Cache Hit</span>
+      </div>
+      <div class="stat" *ngIf="requestMetrics$ | async as metrics">
+        <span class="stat-value">{{ formatDuration(metrics.averageResponseTime) }}</span>
+        <span class="stat-label">Avg Response</span>
+      </div>
+    </div>
+    
+    <button class="expand-button" [class.expanded]="isExpanded">
+      <span class="expand-icon">{{ isExpanded ? '▼' : '▶' }}</span>
+    </button>
+  </div>
+
+  <!-- Expanded View -->
+  <div class="monitor-content" *ngIf="isExpanded">
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+      <button 
+        class="tab-button" 
+        [class.active]="selectedTab === 'overview'"
+        (click)="selectTab('overview')">
+        Overview
+      </button>
+      <button 
+        class="tab-button" 
+        [class.active]="selectedTab === 'benchmarks'"
+        (click)="selectTab('benchmarks')">
+        Benchmarks
+      </button>
+      <button 
+        class="tab-button" 
+        [class.active]="selectedTab === 'cache'"
+        (click)="selectTab('cache')">
+        Cache
+      </button>
+      <button 
+        class="tab-button" 
+        [class.active]="selectedTab === 'network'"
+        (click)="selectTab('network')">
+        Network
+      </button>
+      <button 
+        class="tab-button" 
+        [class.active]="selectedTab === 'system'"
+        (click)="selectTab('system')">
+        System
+      </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+      <!-- Overview Tab -->
+      <div class="tab-panel" *ngIf="selectedTab === 'overview' && (performanceOverview$ | async) as overview">
+        <div class="overview-grid">
+          <div class="overview-card">
+            <h4>Overall Score</h4>
+            <div class="score-display" [class]="getOverviewStatusClass(overview.status)">
+              {{ overview.overallScore }}/100
+            </div>
+            <p class="score-description">{{ getScoreDescription(overview.status) }}</p>
+          </div>
+          
+          <div class="overview-card">
+            <h4>Cache Efficiency</h4>
+            <div class="metric-bar">
+              <div class="bar-fill" [style.width.%]="overview.cacheEfficiency"></div>
+            </div>
+            <p>{{ formatPercentage(overview.cacheEfficiency) }} hit rate</p>
+          </div>
+          
+          <div class="overview-card">
+            <h4>Network Performance</h4>
+            <div class="metric-bar">
+              <div class="bar-fill" [style.width.%]="overview.networkPerformance"></div>
+            </div>
+            <p>{{ formatPercentage(overview.networkPerformance) }} efficiency</p>
+          </div>
+          
+          <div class="overview-card">
+            <h4>Memory Usage</h4>
+            <div class="metric-bar" [class.warning]="overview.memoryUsage > 80">
+              <div class="bar-fill" [style.width.%]="overview.memoryUsage"></div>
+            </div>
+            <p>{{ formatPercentage(overview.memoryUsage) }} of available</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Benchmarks Tab -->
+      <div class="tab-panel" *ngIf="selectedTab === 'benchmarks'">
+        <div class="benchmarks-list" *ngIf="performanceBenchmarks$ | async as benchmarks">
+          <div class="benchmark-item" *ngFor="let benchmark of benchmarks">
+            <div class="benchmark-header">
+              <span class="benchmark-name">{{ benchmark.name }}</span>
+              <span class="benchmark-status" [class]="getBenchmarkStatusClass(benchmark.status)">
+                {{ benchmark.status }}
+              </span>
+            </div>
+            <div class="benchmark-details">
+              <div class="benchmark-values">
+                <span class="current-value">Current: {{ formatBenchmarkValue(benchmark.current, benchmark.name) }}</span>
+                <span class="target-value">Target: {{ formatBenchmarkValue(benchmark.target, benchmark.name) }}</span>
+              </div>
+              <div class="benchmark-progress">
+                <div class="progress-bar">
+                  <div class="progress-fill" 
+                       [style.width.%]="getBenchmarkProgress(benchmark)"
+                       [class]="getBenchmarkStatusClass(benchmark.status)">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="benchmark-description">{{ benchmark.description }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cache Tab -->
+      <div class="tab-panel" *ngIf="selectedTab === 'cache'">
+        <div class="cache-stats" *ngIf="cacheStats$ | async as cache">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <h4>Total Images</h4>
+              <div class="stat-value">{{ cache.totalImages }}</div>
+            </div>
+            <div class="stat-card">
+              <h4>Cache Size</h4>
+              <div class="stat-value">{{ formatBytes(cache.totalSize) }}</div>
+            </div>
+            <div class="stat-card">
+              <h4>Hit Rate</h4>
+              <div class="stat-value">{{ formatPercentage(cache.hitRate) }}</div>
+            </div>
+            <div class="stat-card">
+              <h4>Oldest Entry</h4>
+              <div class="stat-value">{{ formatDate(cache.oldestImage) }}</div>
+            </div>
+          </div>
+          
+          <div class="cache-actions">
+            <button class="action-button" (click)="clearCache()">
+              Clear Cache
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Network Tab -->
+      <div class="tab-panel" *ngIf="selectedTab === 'network'">
+        <div class="network-stats" *ngIf="requestMetrics$ | async as metrics">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <h4>Total Requests</h4>
+              <div class="stat-value">{{ metrics.totalRequests }}</div>
+            </div>
+            <div class="stat-card">
+              <h4>Success Rate</h4>
+              <div class="stat-value">{{ formatPercentage(getSuccessRate(metrics)) }}</div>
+            </div>
+            <div class="stat-card">
+              <h4>Avg Response Time</h4>
+              <div class="stat-value">{{ formatDuration(metrics.averageResponseTime) }}</div>
+            </div>
+            <div class="stat-card">
+              <h4>Throttled Requests</h4>
+              <div class="stat-value">{{ metrics.throttledRequests }}</div>
+            </div>
+          </div>
+          
+          <div class="network-chart">
+            <!-- Simple visual representation of request metrics -->
+            <div class="chart-container">
+              <div class="chart-bar success" 
+                   [style.height.%]="(metrics.successfulRequests / metrics.totalRequests) * 100"
+                   title="Successful Requests">
+              </div>
+              <div class="chart-bar failed" 
+                   [style.height.%]="(metrics.failedRequests / metrics.totalRequests) * 100"
+                   title="Failed Requests">
+              </div>
+              <div class="chart-bar throttled" 
+                   [style.height.%]="(metrics.throttledRequests / metrics.totalRequests) * 100"
+                   title="Throttled Requests">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Tab -->
+      <div class="tab-panel" *ngIf="selectedTab === 'system'">
+        <div class="system-info">
+          <div class="service-worker-status" *ngIf="serviceWorkerStatus$ | async as swStatus">
+            <h4>Service Worker</h4>
+            <div class="status-indicators">
+              <div class="status-item">
+                <span class="status-label">Supported:</span>
+                <span class="status-value" [class.active]="swStatus.isSupported">
+                  {{ swStatus.isSupported ? 'Yes' : 'No' }}
+                </span>
+              </div>
+              <div class="status-item">
+                <span class="status-label">Registered:</span>
+                <span class="status-value" [class.active]="swStatus.isRegistered">
+                  {{ swStatus.isRegistered ? 'Yes' : 'No' }}
+                </span>
+              </div>
+              <div class="status-item">
+                <span class="status-label">Active:</span>
+                <span class="status-value" [class.active]="swStatus.isActive">
+                  {{ swStatus.isActive ? 'Yes' : 'No' }}
+                </span>
+              </div>
+              <div class="status-item">
+                <span class="status-label">Offline Ready:</span>
+                <span class="status-value" [class.active]="swStatus.offlineReady">
+                  {{ swStatus.offlineReady ? 'Yes' : 'No' }}
+                </span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="system-actions">
+            <button class="action-button" (click)="resetMetrics()">
+              Reset Metrics
+            </button>
+            <button class="action-button" (click)="exportPerformanceData()">
+              Export Data
+            </button>
+            <button class="action-button" (click)="runPerformanceAudit()">
+              Run Audit
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="monitor-controls">
+      <label class="control-item">
+        <input type="checkbox" [checked]="autoRefresh" (change)="toggleAutoRefresh()">
+        Auto Refresh
+      </label>
+    </div>
+  </div>
+</div>

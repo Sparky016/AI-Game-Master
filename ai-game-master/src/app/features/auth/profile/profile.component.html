@@ -1,0 +1,69 @@
+<div class="profile-container">
+  <div class="profile-card">
+    <div class="profile-header">
+      <h1>Profile Settings</h1>
+      <p>Manage your account information</p>
+    </div>
+
+    <div class="profile-info" *ngIf="currentUser">
+      <div class="info-item">
+        <label>Account Created</label>
+        <span>{{ currentUser.createdAt | date:'medium' }}</span>
+      </div>
+      <div class="info-item">
+        <label>Last Updated</label>
+        <span>{{ currentUser.updatedAt | date:'medium' }}</span>
+      </div>
+    </div>
+
+    <form [formGroup]="profileForm" (ngSubmit)="onUpdateProfile()" class="profile-form">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          class="form-control"
+          [class.error]="getFieldError('email')"
+          placeholder="Enter your email"
+        />
+        <div class="error-message" *ngIf="getFieldError('email')">
+          {{ getFieldError('email') }}
+        </div>
+      </div>
+
+      <div class="success-message" *ngIf="successMessage">
+        {{ successMessage }}
+      </div>
+
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="isUpdating || !profileForm.dirty"
+        >
+          <span *ngIf="isUpdating" class="loading-spinner"></span>
+          {{ isUpdating ? 'Updating...' : 'Update Profile' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="onSignOut()"
+          [disabled]="isLoading"
+        >
+          <span *ngIf="isLoading" class="loading-spinner"></span>
+          {{ isLoading ? 'Signing Out...' : 'Sign Out' }}
+        </button>
+      </div>
+    </form>
+
+    <div class="profile-footer">
+      <a routerLink="/game" class="back-link">← Back to Game</a>
+    </div>
+  </div>
+</div>

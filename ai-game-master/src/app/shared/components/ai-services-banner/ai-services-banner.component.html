@@ -1,0 +1,16 @@
+<div class="ai-services-banner" *ngIf="showBanner">
+  <div class="banner-content">
+    <div class="banner-icon">🤖</div>
+    <div class="banner-text">
+      <h3>Enhance Your Experience with AI Services</h3>
+      <p>Configure Ollama and ComfyUI in Settings to enable AI-powered text and image generation for your games.</p>
+    </div>
+    <div class="banner-actions">
+      <a routerLink="/settings" class="btn btn-primary">Configure AI Services</a>
+      <button class="btn btn-secondary" (click)="dismissBanner()">Maybe Later</button>
+    </div>
+  </div>
+  <button class="banner-close" (click)="dismissBanner()" aria-label="Close banner">
+    ×
+  </button>
+</div>

@@ -1,0 +1,103 @@
+<div class="character-creation-container">
+  <div class="character-creation-card">
+    <h2 class="title">Create Your Character</h2>
+    <p class="subtitle">Choose your character's name and class to begin your adventure</p>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading character classes...</p>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="error" class="error-message">
+      <i class="error-icon">⚠️</i>
+      <span>{{ error }}</span>
+    </div>
+
+    <!-- Character Creation Form -->
+    <form *ngIf="!isLoading" [formGroup]="characterForm" (ngSubmit)="onSubmit()" class="character-form">
+      
+      <!-- Character Name Input -->
+      <div class="form-group">
+        <label for="characterName" class="form-label">Character Name</label>
+        <input
+          id="characterName"
+          type="text"
+          formControlName="name"
+          class="form-input"
+          [class.error]="getFieldError('name')"
+          placeholder="Enter your character's name"
+          maxlength="50"
+        />
+        <div *ngIf="getFieldError('name')" class="field-error">
+          {{ getFieldError('name') }}
+        </div>
+      </div>
+
+      <!-- Character Class Selection -->
+      <div class="form-group">
+        <label class="form-label">Character Class</label>
+        <div *ngIf="availableClasses.length === 0 && !isLoading" class="no-classes-message">
+          No character classes available. Please contact support.
+        </div>
+        
+        <div *ngIf="availableClasses.length > 0" class="class-selection-grid">
+          <div
+            *ngFor="let characterClass of availableClasses"
+            class="class-card"
+            [class.selected]="selectedClass?.id === characterClass.id"
+            (click)="onClassSelect(characterClass.id)"
+          >
+            <div class="class-header">
+              <h3 class="class-name">{{ characterClass.name }}</h3>
+            </div>
+            <div class="class-description">
+              <p>{{ characterClass.description }}</p>
+            </div>
+            <div class="class-selection-indicator">
+              <div class="radio-button" [class.checked]="selectedClass?.id === characterClass.id">
+                <div class="radio-inner"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div *ngIf="classControl?.touched && classControl?.errors?.['required']" class="field-error">
+          Please select a character class
+        </div>
+      </div>
+
+      <!-- Selected Class Preview -->
+      <div *ngIf="selectedClass" class="selected-class-preview">
+        <h4>Selected Class: {{ selectedClass.name }}</h4>
+        <p class="class-details">{{ selectedClass.description }}</p>
+        <p class="lora-info">
+          <strong>Visual Style:</strong> {{ selectedClass.defaultLoraModel }}
+        </p>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="router.navigate(['/'])"
+          [disabled]="isCreating"
+        >
+          Cancel
+        </button>
+        
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="!isFormValid || isCreating"
+        >
+          <span *ngIf="isCreating" class="button-spinner"></span>
+          <span *ngIf="!isCreating">Create Character</span>
+          <span *ngIf="isCreating">Creating...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
